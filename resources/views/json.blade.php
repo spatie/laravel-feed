@@ -1,17 +1,17 @@
 {
     "version": "https://jsonfeed.org/version/1.1",
-    "title": "{{ $meta['title'] }}",
+    "title": {!! json_encode($meta['title']) !!},
 @if(!empty($meta['description']))
-    "description": "{{ $meta['description'] }}",
+    "description": {!! json_encode($meta['description']) !!},
 @endif
     "home_page_url": "{{ config('app.url') }}",
     "feed_url": "{{ url($meta['link']) }}",
-    "language": "{{ $meta['language'] }}",
+    "language": {!! json_encode($meta['language']) !!},
 @if(!empty($meta['image']))
     "icon": "{{ $meta['image'] }}",
 @endif
     "authors": [@foreach($items->unique('authorName') as $item){
-            "name": "{{ $item->authorName }}"
+            "name": {!! json_encode($item->authorName) !!}
         }@if(! $loop->last),@endif
 @endforeach
 
@@ -37,7 +37,7 @@
                 }
             ],
 @endif
-            "tags": [ {!! implode(',', array_map(fn($c) => '"'.$c.'"', $item->category)) !!} ]
+            "tags": [ {!! implode(',', array_map(fn($c) => json_encode($c), $item->category)) !!} ]
         }@if(! $loop->last),
 @endif
         @endforeach
