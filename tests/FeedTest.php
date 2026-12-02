@@ -93,3 +93,25 @@ it('returns the correct content type', function () {
         )->toBe($contentType);
     });
 });
+
+it('renders valid json for values with quotes and backslashes', function () {
+    $feed = new Feed('Tom\'s "best" C:\\notes', collect([
+        [
+            'id' => 1,
+            'authorName' => 'John "JJ" Doe',
+            'authorEmail' => 'john@test.test',
+            'title' => 'Song A',
+            'updated' => now(),
+            'summary' => 'summary A',
+            'link' => 'link A',
+            'category' => ['rock "n" roll', 'back\\slash'],
+        ],
+    ]), '/feed.json', 'feed::json', 'A "quoted" description', 'en-US', '', 'json');
+
+    $json = json_decode($feed->toResponse(Request::capture())->content(), true, flags: JSON_THROW_ON_ERROR);
+
+    expect($json['title'])->toBe('Tom\'s "best" C:\\notes')
+        ->and($json['description'])->toBe('A "quoted" description')
+        ->and($json['authors'][0]['name'])->toBe('John "JJ" Doe')
+        ->and($json['items'][0]['tags'])->toBe(['rock "n" roll', 'back\\slash']);
+});
