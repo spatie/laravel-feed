@@ -2,6 +2,15 @@
 
 All notable changes to `laravel-feed` will be documented in this file
 
+## 4.5.1 - 2026-12-15
+
+### What's changed
+
+* Fix JSON feed metadata, author names and tags containing quotes, backslashes or control characters by encoding them as JSON strings. Thanks to @mokshupadhyay in https://github.com/spatie/laravel-feed/pull/217.
+* Add regression coverage for decoded values, Unicode, optional fields and empty feeds. Ordinary input retains the same decoded values. URL escaping is unchanged.
+
+**Full changelog**: https://github.com/spatie/laravel-feed/compare/4.5.0...4.5.1
+
 ## 4.5.0 - 2026-02-21
 
 ### What's Changed
