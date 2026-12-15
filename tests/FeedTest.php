@@ -94,24 +94,100 @@ it('returns the correct content type', function () {
     });
 });
 
-it('renders valid json for values with quotes and backslashes', function () {
-    $feed = new Feed('Tom\'s "best" C:\\notes', collect([
+it('preserves string values in decoded json feeds', function (string $value, array $categories) {
+    $feed = new Feed($value, collect([
         [
             'id' => 1,
-            'authorName' => 'John "JJ" Doe',
-            'authorEmail' => 'john@test.test',
-            'title' => 'Song A',
+            'authorName' => $value,
+            'title' => $value,
             'updated' => now(),
-            'summary' => 'summary A',
-            'link' => 'link A',
-            'category' => ['rock "n" roll', 'back\\slash'],
+            'summary' => $value,
+            'link' => '/song',
+            'category' => $categories,
         ],
-    ]), '/feed.json', 'feed::json', 'A "quoted" description', 'en-US', '', 'json');
+    ]), '/feed.json', 'feed::json', $value, $value, '', 'json');
 
     $json = json_decode($feed->toResponse(Request::capture())->content(), true, flags: JSON_THROW_ON_ERROR);
 
-    expect($json['title'])->toBe('Tom\'s "best" C:\\notes')
-        ->and($json['description'])->toBe('A "quoted" description')
-        ->and($json['authors'][0]['name'])->toBe('John "JJ" Doe')
-        ->and($json['items'][0]['tags'])->toBe(['rock "n" roll', 'back\\slash']);
+    expect($json['title'])->toBe($value)
+        ->and($json['language'])->toBe($value)
+        ->and($json['authors'])->toBe([['name' => $value]])
+        ->and($json['items'][0]['authors'])->toBe([['name' => $value]])
+        ->and($json['items'][0]['title'])->toBe($value)
+        ->and($json['items'][0]['summary'])->toBe($value)
+        ->and($json['items'][0]['content_html'])->toBe($value)
+        ->and($json['items'][0]['tags'])->toBe(array_values($categories))
+        ->and(array_key_exists('description', $json))->toBe(! empty($value));
+
+    if (! empty($value)) {
+        expect($json['description'])->toBe($value);
+    }
+})->with([
+    'ordinary input' => ['A simple value', ['music', 'news']],
+    'quotes and backslashes' => ['Tom\'s "best" C:\\notes & <news>', ['rock "n" roll', 'back\\slash']],
+    'control characters' => ["Line\nbreak\tand\rcarriage return", ["line\nbreak", "tab\t"]],
+    'unicode and keyed categories' => ['Beyoncé 日本語 🎵', [2 => 'café', 5 => '音楽']],
+    'empty strings' => ['', ['']],
+    'zero strings' => ['0', ['0']],
+    'empty categories' => ['No tags', []],
+]);
+
+it('preserves optional fields in decoded json feeds', function (bool $includeOptionalFields) {
+    $item = [
+        'id' => 1,
+        'authorName' => 'John',
+        'title' => 'Song A',
+        'updated' => now(),
+        'summary' => 'Summary A',
+        'link' => '/song',
+    ];
+
+    if ($includeOptionalFields) {
+        $item += [
+            'image' => '/song.jpg',
+            'enclosure' => '/song.mp3',
+            'enclosureType' => 'audio/mpeg',
+            'enclosureLength' => 123,
+        ];
+    }
+
+    $feed = new Feed(
+        'Feed',
+        collect([$item]),
+        '/feed.json',
+        'feed::json',
+        $includeOptionalFields ? 'Description' : '',
+        'en-US',
+        $includeOptionalFields ? 'https://example.com/icon.jpg' : '',
+        'json',
+    );
+
+    $json = json_decode($feed->toResponse(Request::capture())->content(), true, flags: JSON_THROW_ON_ERROR);
+
+    expect(array_key_exists('description', $json))->toBe($includeOptionalFields)
+        ->and(array_key_exists('icon', $json))->toBe($includeOptionalFields)
+        ->and(array_key_exists('image', $json['items'][0]))->toBe($includeOptionalFields)
+        ->and(array_key_exists('attachments', $json['items'][0]))->toBe($includeOptionalFields)
+        ->and($json['items'][0]['tags'])->toBe([]);
+
+    if ($includeOptionalFields) {
+        expect($json['description'])->toBe('Description')
+            ->and($json['icon'])->toBe('https://example.com/icon.jpg')
+            ->and($json['items'][0]['image'])->toBe(url('/song.jpg'))
+            ->and($json['items'][0]['attachments'])->toBe([
+                ['url' => url('/song.mp3'), 'mime_type' => 'audio/mpeg', 'size_in_bytes' => 123],
+            ]);
+    }
+})->with([true, false]);
+
+it('renders an empty json feed', function () {
+    $feed = new Feed('', collect(), '/feed.json', 'feed::json', format: 'json');
+
+    $json = json_decode($feed->toResponse(Request::capture())->content(), true, flags: JSON_THROW_ON_ERROR);
+
+    expect($json['title'])->toBe('')
+        ->and($json['language'])->toBe('')
+        ->and($json['authors'])->toBe([])
+        ->and($json['items'])->toBe([])
+        ->and($json)->not->toHaveKeys(['description', 'icon']);
 });
