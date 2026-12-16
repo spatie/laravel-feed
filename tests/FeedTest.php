@@ -27,6 +27,15 @@ test('all feed items have expected data', function () {
     });
 });
 
+it('escapes the image url in the atom feed', function () {
+    config()->set('feed.feeds.feed1.image', 'https://cdn.example.com/logo.png?w=200&h=200');
+
+    $feed = new DOMDocument();
+
+    expect($feed->loadXML($this->get('/feedBaseUrl/feed1')->getContent()))->toBeTrue()
+        ->and($feed->getElementsByTagName('logo')->item(0)->textContent)->toBe('https://cdn.example.com/logo.png?w=200&h=200');
+});
+
 it('can render all feed links via a view', function () {
     $feedLinksHtml = $this->get('/test-route')->getContent();
 

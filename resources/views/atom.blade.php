@@ -15,7 +15,7 @@
         @elseif($key === 'language')
         @elseif($key === 'image')
 @if(!empty($metaItem))
-            <logo>{!! $metaItem !!}</logo>
+            <logo>{{ $metaItem }}</logo>
 @else
 
 @endif
