@@ -2,6 +2,16 @@
 
 All notable changes to `laravel-feed` will be documented in this file
 
+## 4.5.2 - 2026-12-16
+
+### What's changed
+
+* Escape Atom logo URLs so query-string ampersands do not produce malformed XML. Thanks to @codemaster844 in https://github.com/spatie/laravel-feed/pull/218.
+* Preserve literal `]]>` in feed text by splitting CDATA sections instead of writing an entity inside CDATA. Thanks to @codemaster844 in https://github.com/spatie/laravel-feed/pull/219.
+* Add regression tests for XML parsing, logo URL round trips and CDATA text round trips, including repeated `]]>` sequences.
+
+**Full changelog**: https://github.com/spatie/laravel-feed/compare/4.5.1...4.5.2
+
 ## 4.5.1 - 2026-12-15
 
 ### What's changed
