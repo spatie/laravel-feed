@@ -36,6 +36,37 @@ it('escapes the image url in the atom feed', function () {
         ->and($feed->getElementsByTagName('logo')->item(0)->textContent)->toBe('https://cdn.example.com/logo.png?w=200&h=200');
 });
 
+it('renders xml feeds with control characters in cdata text', function (string $format, string $authorElement, string $summaryElement) {
+    $text = "café\x00\x08\x0B\x0C\x0E\x1F]]>日本語 🎵\tend\r\n";
+    $expected = "café]]>日本語 🎵\tend\n";
+    $feed = new Feed($text, collect([
+        [
+            'id' => 1,
+            'authorName' => $text,
+            'title' => $text,
+            'updated' => now(),
+            'summary' => $text,
+            'link' => '/song',
+        ],
+    ]), '/feed', "feed::{$format}", format: $format);
+
+    $document = new DOMDocument();
+
+    expect($document->loadXML($feed->toResponse(Request::capture())->content()))->toBeTrue();
+
+    foreach ($document->getElementsByTagName('title') as $title) {
+        expect($title->textContent)->toBe($expected);
+    }
+
+    $summaries = $document->getElementsByTagName($summaryElement);
+
+    expect($document->getElementsByTagName($authorElement)->item(0)->textContent)->toBe($expected)
+        ->and(trim($summaries->item($summaries->length - 1)->textContent))->toBe(trim($expected));
+})->with([
+    'atom' => ['atom', 'name', 'summary'],
+    'rss' => ['rss', 'author', 'description'],
+]);
+
 it('can render all feed links via a view', function () {
     $feedLinksHtml = $this->get('/test-route')->getContent();
 
