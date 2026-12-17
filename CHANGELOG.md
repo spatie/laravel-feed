@@ -2,6 +2,18 @@
 
 All notable changes to `laravel-feed` will be documented in this file
 
+## 4.5.3 - 2026-12-17
+
+### What's changed
+
+* Preserve query strings in JSON feed URLs by encoding URLs and attachment MIME types as JSON strings. Thanks to @codemaster844 in https://github.com/spatie/laravel-feed/pull/221.
+* Strip XML-invalid ASCII control characters from CDATA feed text while preserving tabs, newlines, carriage returns, Unicode and literal `]]>` sequences. Thanks to @codemaster844 in https://github.com/spatie/laravel-feed/pull/220.
+* Extend regression tests for JSON quotes and backslashes, every forbidden ASCII control character, and complete Atom and RSS responses.
+
+Existing PHP and Laravel requirements are unchanged.
+
+**Full changelog**: https://github.com/spatie/laravel-feed/compare/4.5.2...4.5.3
+
 ## 4.5.2 - 2026-12-16
 
 ### What's changed
