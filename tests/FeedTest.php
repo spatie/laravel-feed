@@ -58,8 +58,10 @@ it('renders xml feeds with control characters in cdata text', function (string $
         expect($title->textContent)->toBe($expected);
     }
 
+    $summaries = $document->getElementsByTagName($summaryElement);
+
     expect($document->getElementsByTagName($authorElement)->item(0)->textContent)->toBe($expected)
-        ->and(trim($document->getElementsByTagName($summaryElement)->item(0)->textContent))->toBe(trim($expected));
+        ->and(trim($summaries->item($summaries->length - 1)->textContent))->toBe(trim($expected));
 })->with([
     'atom' => ['atom', 'name', 'summary'],
     'rss' => ['rss', 'author', 'description'],
