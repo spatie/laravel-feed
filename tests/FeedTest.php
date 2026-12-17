@@ -103,6 +103,36 @@ it('returns the correct content type', function () {
     });
 });
 
+it('preserves urls with query strings in decoded json feeds', function () {
+    config()->set('app.url', 'https://example.com/?utm_source=feed&utm_medium=json');
+
+    $feed = new Feed('Songs', collect([
+        [
+            'id' => '/songs?id=1&lang=en',
+            'authorName' => 'Freek',
+            'title' => 'Song',
+            'updated' => now(),
+            'summary' => 'Summary',
+            'link' => '/songs?id=1&lang=en',
+            'image' => '/cover.jpg?w=100&h=100',
+            'enclosure' => '/song.mp3?token=a&b=c',
+            'enclosureLength' => 100,
+            'enclosureType' => 'audio/mpeg',
+        ],
+    ]), '/feed.json?page=1&size=10', 'feed::json', 'Description', 'en-US', '/logo.png?w=64&h=64', 'json');
+
+    $json = json_decode($feed->toResponse(Request::capture())->content(), true, flags: JSON_THROW_ON_ERROR);
+
+    expect($json['home_page_url'])->toBe('https://example.com/?utm_source=feed&utm_medium=json')
+        ->and($json['feed_url'])->toBe(url('/feed.json?page=1&size=10'))
+        ->and($json['icon'])->toBe('/logo.png?w=64&h=64')
+        ->and($json['items'][0]['id'])->toBe(url('/songs?id=1&lang=en'))
+        ->and($json['items'][0]['url'])->toBe(url('/songs?id=1&lang=en'))
+        ->and($json['items'][0]['image'])->toBe(url('/cover.jpg?w=100&h=100'))
+        ->and($json['items'][0]['attachments'][0]['url'])->toBe(url('/song.mp3?token=a&b=c'))
+        ->and($json['items'][0]['attachments'][0]['mime_type'])->toBe('audio/mpeg');
+});
+
 it('preserves string values in decoded json feeds', function (string $value, array $categories) {
     $feed = new Feed($value, collect([
         [
