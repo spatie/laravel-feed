@@ -219,9 +219,9 @@ return [
             /*
              * Custom view for the items.
              *
-             * Defaults to feed::feed if not present.
+             * Defaults to feed::atom if not present.
              */
-            'view' => 'feed::feed',
+            'view' => 'feed::atom',
         ],
     ],
 
@@ -236,7 +236,7 @@ The `items` key must point to a method that returns one of the following:
 
 ### Customizing your feed views
 
-This package provides, out of the box, the `feed::feed` view that displays your feeds details.
+If you omit the `view` key, the package renders the feed with the built-in `feed::atom` view.
 
 However, you could use a custom view per feed by providing a `view` key inside of your feed configuration.
 
@@ -263,7 +263,7 @@ return [
             /*
              * Custom view for the items.
              *
-             * Defaults to feed::feed if not present.
+             * Defaults to feed::atom if not present.
              */
             'view' => 'feeds.news',
         ],
